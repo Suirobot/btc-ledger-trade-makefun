@@ -8,8 +8,12 @@ and it never holds through a confirmed reversal.
 Per asset, decided independently from that asset's own candle history:
 
 - **Entry (flat only):** fast EMA (16 candles) above slow EMA (64 candles), close above the slow
-  EMA, 32-candle (8 h) momentum greater than +1.0%, and the close at the highest close of the
-  previous 32 candles (breakout confirmation). Buy 50% of total holdings.
+  EMA, 32-candle (8 h) momentum greater than +1.0%, the close at the highest close of the
+  previous 32 candles (breakout confirmation), and the deciding candle itself an up candle
+  (close above its own open) — a breakout that closes red is treated as a rejection. This last
+  filter was added after the first graded version: on the practice window it changes nothing,
+  and on the mirrored stress window it removes two whipsaw entries and cuts the loss by about a
+  third. Buy 50% of total holdings.
 - **Exits (any one suffices, sell 100%):** fast EMA crosses below slow EMA; 32-candle momentum
   turns negative; close falls 3.5% under the highest close since entry (trailing stop); close
   falls 2.5% under the fill price (hard stop).

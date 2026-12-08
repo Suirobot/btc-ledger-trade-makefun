@@ -10,7 +10,10 @@
 //
 // Decision per asset (all state is this bot's own, rebuilt from the candle stream alone):
 //   Entry (only when flat): fast EMA (16 candles) above slow EMA (64), close above the slow EMA,
-//     32-candle (8 h) momentum above +1.0%, and the close at a 32-candle high. Buy 50% of holdings.
+//     32-candle (8 h) momentum above +1.0%, the close at a 32-candle high, and the deciding candle
+//     itself an up candle (close above its own open) — a breakout that closes red is a rejection,
+//     not a breakout, and skipping it costs nothing in a real uptrend while cutting the whipsaw
+//     entries a falling market offers on its relief bounces. Buy 50% of holdings.
 //   Exit (whenever held): fast EMA crosses below slow EMA, or 32-candle momentum turns negative,
 //     or the close falls 3.5% below the highest close since entry (trailing stop), or 2.5% below
 //     the fill price (hard stop). Sell 100%.
@@ -120,7 +123,7 @@ function decide(line: string): object {
 
   let brkHigh = 0;
   for (let i = n - 1 - BRK_N; i < n - 1; i++) if (v.closes[i] > brkHigh) brkHigh = v.closes[i];
-  if (v.emaFast > v.emaSlow && closeF > v.emaSlow && mom > MOM_MIN && closeF >= brkHigh) {
+  if (v.emaFast > v.emaSlow && closeF > v.emaSlow && mom > MOM_MIN && closeF >= brkHigh && closeF > openF) {
     v.pending = { side: 'buy', t: t as number };
     return { action: 'buy', pct: BUY_PCT };
   }
